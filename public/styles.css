@@ -39,9 +39,6 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- faixa de cotacoes */
 .faixa { display: flex; gap: 28px; overflow-x: auto; padding: 9px 24px; border-bottom: 1px solid var(--linha); background: var(--painel); scrollbar-width: none; white-space: nowrap; font-size: 13px; }
 .faixa span b { font-weight: 700; margin-right: 6px; }
-.faixa .sobe { color: var(--compra); }
-.faixa .desce { color: var(--venda); }
-.faixa .velha { color: var(--sistema); }
 
 /* ---------- grade */
 .grade {
@@ -60,7 +57,6 @@ button, input, select { font: inherit; color: inherit; }
 .ordens { grid-area: ordens; }
 .lab { grid-area: lab; border-color: rgba(242, 181, 68, .35); }
 .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.cab.empilhado { flex-direction: column; align-items: flex-start; gap: 0; }
 .cab p { margin: 0 0 12px; color: var(--suave); max-width: 70ch; }
 .ref { color: var(--suave); font-size: 13px; }
 
@@ -78,7 +74,7 @@ button, input, select { font: inherit; color: inherit; }
 .livro-colunas span:not(:first-child), .niveis li span:not(:first-child) { text-align: right; }
 .niveis { list-style: none; margin: 0; padding: 0; min-height: 40px; }
 .niveis li { position: relative; padding: 3px 8px; font-size: 13px; }
-.niveis li::before { content: ""; position: absolute; inset: 1px 0; right: auto; width: var(--prof, 0%); border-radius: 3px; z-index: 0; transition: width .3s; }
+.niveis li::before { content: ""; position: absolute; inset: 1px 0; right: auto; width: var(--prof, 0%); border-radius: 3px; z-index: 0; }
 .niveis li span { position: relative; z-index: 1; }
 .vendas { display: flex; flex-direction: column-reverse; }
 .vendas li span:first-child { color: var(--venda); }
@@ -86,8 +82,6 @@ button, input, select { font: inherit; color: inherit; }
 .compras li span:first-child { color: var(--compra); }
 .compras li::before { background: var(--compra-fundo); left: auto; right: 0; }
 .niveis .vazio { display: block; color: var(--suave); font-style: italic; padding: 8px; }
-.niveis li.novo { animation: pisca .8s; }
-@keyframes pisca { from { background: rgba(242, 181, 68, .25); } to { background: transparent; } }
 .spread { margin: 6px 0; padding: 8px; border-top: 1px dashed var(--linha); border-bottom: 1px dashed var(--linha); color: var(--suave); font-size: 13px; }
 .spread strong { color: var(--texto); font-size: 16px; margin-right: 8px; }
 .negocios { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; font-size: 13px; }
@@ -178,7 +172,4 @@ form { display: flex; flex-direction: column; gap: 12px; }
   .conta select { min-width: 0; width: 100%; }
   .grade { grid-template-columns: 1fr; grid-template-areas: "livro" "boleta" "ativos" "ordens" "carteira" "lab"; padding: 12px; }
   .carteira { overflow-x: auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
 }
