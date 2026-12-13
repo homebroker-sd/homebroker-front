@@ -69,7 +69,7 @@
         <div><dt id="disp-rotulo">Disponível</dt><dd id="disponivel">–</dd></div>
       </dl>
       <button type="submit" id="enviar" class="enviar compra">Comprar</button>
-      <p class="dica" id="dica-tipo">A compra só executa se outro usuário estiver vendendo. Sem vendedor, a ordem fica no livro esperando.</p>
+      <p class="dica" id="dica-tipo"></p>
       <p class="retorno" id="retorno" role="status" aria-live="polite"></p>
     </form>
   </section>
@@ -98,29 +98,24 @@
   </section>
 
   <section class="painel lab" aria-labelledby="t-lab">
-    <div class="cab empilhado">
-      <h2 id="t-lab">Laboratório de concorrência</h2>
-      <p>Dispara muitas ordens ao mesmo tempo, de todas as contas, e confere se o sistema conservou o dinheiro e os ativos.</p>
-    </div>
+    <h2 id="t-lab">Teste de carga</h2>
     <form id="form-lab" class="lab-controles">
       <label class="campo">Ordens <input id="lab-n" type="number" min="10" max="2000" value="300"></label>
-      <label class="campo">Em paralelo <input id="lab-p" type="number" min="1" max="200" value="40"></label>
-      <label class="check"><input id="lab-dup" type="checkbox" checked> Enviar cada ordem 2× com a mesma chave (simula clique duplo)</label>
-      <button type="submit" id="lab-rodar" class="enviar neutro">Rodar teste</button>
+      <label class="campo">Simultâneas <input id="lab-p" type="number" min="1" max="200" value="40"></label>
+      <label class="check"><input id="lab-dup" type="checkbox" checked> Enviar cada ordem 2 vezes</label>
+      <button type="submit" id="lab-rodar" class="enviar neutro">Iniciar</button>
     </form>
     <div class="lab-corpo">
       <div class="pista" id="pista" aria-hidden="true"></div>
       <dl class="lab-numeros">
-        <div><dt>Em voo agora</dt><dd id="lab-voo">0</dd></div>
-        <div><dt>Concluídas</dt><dd id="lab-feitas">0</dd></div>
+        <div><dt>Em andamento</dt><dd id="lab-voo">0</dd></div>
+        <div><dt>Enviadas</dt><dd id="lab-feitas">0</dd></div>
         <div><dt>Ordens/s</dt><dd id="lab-taxa">–</dd></div>
-        <div><dt>Negócios fechados</dt><dd id="lab-negocios">–</dd></div>
-        <div><dt>Duplicadas</dt><dd id="lab-dups">–</dd></div>
-        <div><dt>Esperas por lock do livro</dt><dd id="lab-locks">–</dd></div>
+        <div><dt>Negócios</dt><dd id="lab-negocios">–</dd></div>
+        <div><dt>Ordens duplicadas</dt><dd id="lab-dups">–</dd></div>
+        <div><dt>Esperas por lock</dt><dd id="lab-locks">–</dd></div>
       </dl>
-      <div class="auditoria" id="auditoria">
-        <p>A auditoria compara o total de USDT e de cada ativo antes e depois do teste.</p>
-      </div>
+      <div class="auditoria" id="auditoria"></div>
     </div>
   </section>
 </main>

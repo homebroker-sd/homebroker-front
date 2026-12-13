@@ -102,7 +102,7 @@ function desenharFaixa(lista, velha) {
       const ant = estado.precosAnteriores[c.symbol];
       const classe = velha ? 'velha' : ant == null || ant === Number(c.price) ? '' : Number(c.price) > ant ? 'sobe' : 'desce';
       return `<span><b>${esc(c.symbol.replace('USDT', ''))}</b><span class="${classe}">${fmtPreco(Number(c.price))}</span></span>`;
-    }).join('') + (velha ? '<span class="velha">Cotações desatualizadas: Binance sem resposta</span>' : '');
+    }).join('') + (velha ? '<span class="velha">Cotações desatualizadas</span>' : '');
 }
 
 function desenharAtivos() {
@@ -134,7 +134,7 @@ function desenharLivro(livro) {
   const maior = Math.max(1e-12, ...[...livro.compras, ...livro.vendas].map((n) => n.quantidade));
   const atuais = new Set();
   const linhas = (niveis, lado) => niveis.length === 0
-    ? `<li class="vazio">${lado === 'vendas' ? 'Ninguém vendendo' : 'Ninguém comprando'}</li>`
+    ? `<li class="vazio">${lado === 'vendas' ? 'Sem ofertas de venda' : 'Sem ofertas de compra'}</li>`
     : niveis.map((n) => {
       const chave = `${lado}:${n.preco}:${n.quantidade}`;
       atuais.add(chave);
@@ -148,13 +148,13 @@ function desenharLivro(livro) {
 
   const c = livro.compras[0]?.preco, v = livro.vendas[0]?.preco;
   $('spread').innerHTML = c != null && v != null
-    ? `<strong>${fmtPreco((c + v) / 2)}</strong>diferença entre melhor venda e melhor compra: ${fmtPreco(v - c)}`
-    : 'Ainda não há compradores e vendedores ao mesmo tempo neste ativo.';
+    ? `<strong>${fmtPreco((c + v) / 2)}</strong>spread ${fmtPreco(v - c)}`
+    : '';
 }
 
 function desenharNegocios(lista) {
   $('negocios').innerHTML = lista.length === 0
-    ? '<li><span>Nenhum negócio ainda.</span></li>'
+    ? '<li><span>Sem negócios.</span></li>'
     : lista.map((n) => `<li>
         <span>${new Date(n.criadoEm).toLocaleTimeString('pt-BR')}</span>
         <span>${fmtPreco(n.preco)}</span>
@@ -176,7 +176,7 @@ async function atualizarCarteira() {
   $('saldo').textContent = fmtUsd(carteira.saldo);
   $('reservado').textContent = fmtUsd(carteira.saldoReservado);
   $('posicoes').innerHTML = carteira.ativos.length === 0
-    ? '<tr class="vazio"><td colspan="7">Nenhum ativo ainda. Compre de alguém que esteja vendendo.</td></tr>'
+    ? '<tr class="vazio"><td colspan="7">Sem ativos.</td></tr>'
     : carteira.ativos.map((a) => `<tr>
         <td><b>${esc(a.ticker)}</b></td>
         <td>${fmtQtd(a.quantidade)}</td>
@@ -196,7 +196,7 @@ async function atualizarOrdens() {
   const lista = await http('ordens', `?contaId=${estado.contaId}`);
   if (g !== geracao.ordens) return;
   $('minhas-ordens').innerHTML = lista.length === 0
-    ? '<tr class="vazio"><td colspan="5">Você ainda não enviou ordens.</td></tr>'
+    ? '<tr class="vazio"><td colspan="5">Nenhuma ordem.</td></tr>'
     : lista.map((o) => `<tr title="${esc(o.mensagem)}">
         <td><span class="${o.lado === 'COMPRA' ? 'pos' : 'neg'}">${o.lado === 'COMPRA' ? 'Compra' : 'Venda'}</span> <b>${esc(o.ticker)}</b></td>
         <td>${fmtPreco(o.precoLimite)}</td>
@@ -231,13 +231,7 @@ function atualizarResumoBoleta() {
   const botao = $('enviar');
   botao.className = 'enviar ' + (b.lado === 'COMPRA' ? 'compra' : 'venda');
   if (!botao.disabled) botao.textContent = `${b.lado === 'COMPRA' ? 'Comprar' : 'Vender'} ${estado.ticker}`;
-  $('dica-tipo').textContent = b.lado === 'COMPRA'
-    ? (b.tipo === 'MERCADO'
-      ? 'Compra o que houver à venda agora, até 10% acima da cotação. O que não tiver vendedor é cancelado.'
-      : 'A compra só executa se outro usuário estiver vendendo. Sem vendedor, a ordem fica no livro esperando.')
-    : (b.tipo === 'MERCADO'
-      ? 'Vende para quem estiver comprando agora, até 10% abaixo da cotação. O resto é cancelado.'
-      : 'Seus ativos ficam reservados até alguém comprar ou você cancelar.');
+  $('dica-tipo').textContent = b.tipo === 'MERCADO' ? 'Limite de 10% em relação à cotação.' : '';
   const c = estado.carteira;
   if (c) {
     if (b.lado === 'COMPRA') {
@@ -279,7 +273,7 @@ async function enviarOrdem(ev) {
     avisar(`${nomeStatus[ordem.status]}: ${ordem.mensagem}`, tipo);
   } catch (e) {
     if (e.status === 0 || e.status >= 500) {
-      avisar(`${e.message}. Clique de novo para reenviar: a mesma ordem não será criada duas vezes.`, 'erro');
+      avisar(`${e.message}. Tente novamente.`, 'erro');
     } else {
       chavePendente = null;
       avisar(e.message, 'erro');
@@ -336,8 +330,8 @@ async function rodarLaboratorio(ev) {
   const duplicar = $('lab-dup').checked;
   const botao = $('lab-rodar');
   botao.disabled = true;
-  botao.textContent = 'Rodando…';
-  $('auditoria').innerHTML = '<p>Tirando a foto dos totais antes do teste…</p>';
+  botao.textContent = 'Executando…';
+  $('auditoria').innerHTML = '';
 
   try {
     const [antes, metricasAntes] = await Promise.all([http('carteira', '/auditoria'), http('ordens', '/metricas')]);
@@ -397,7 +391,7 @@ async function rodarLaboratorio(ev) {
     };
     await Promise.all(Array.from({ length: n }, (_, i) => enviar(i)));
 
-    $('auditoria').innerHTML = '<p>Esperando a carteira liquidar os negócios…</p>';
+    $('auditoria').innerHTML = '<p>Liquidando…</p>';
     let metricas;
     for (let k = 0; k < 30; k++) {
       metricas = await http('ordens', '/metricas');
@@ -414,7 +408,7 @@ async function rodarLaboratorio(ev) {
     $('auditoria').innerHTML = `<p class="veredito erro">${esc(e.message)}</p>`;
   } finally {
     botao.disabled = false;
-    botao.textContent = 'Rodar teste';
+    botao.textContent = 'Iniciar';
     atualizarTudo();
   }
 }
@@ -426,13 +420,13 @@ function desenharAuditoria(antes, depois, pendentes) {
   const iguais = linhas.every(([, a, d]) => Math.abs(a - d) < 1e-9) && antes.contas === depois.contas;
   $('auditoria').innerHTML = `
     <table>
-      <thead><tr><th>Total no sistema</th><th>Antes</th><th>Depois</th></tr></thead>
+      <thead><tr><th>Total</th><th>Antes</th><th>Depois</th></tr></thead>
       <tbody>${linhas.map(([t, a, d]) => `<tr><td>${t}</td><td>${fmtQtd(a)}</td><td>${fmtQtd(d)}</td></tr>`).join('')}</tbody>
     </table>
     <p class="veredito ${iguais ? 'ok' : 'erro'}">${iguais
-    ? 'Nada foi criado nem destruído: só mudou de dono.'
-    : pendentes ? `Ainda há ${pendentes} negócio(s) liquidando. Rode a auditoria de novo em instantes.`
-      : 'Os totais mudaram. Verifique os logs da carteira.'}</p>`;
+    ? 'Totais conferem.'
+    : pendentes ? `${pendentes} negócio(s) ainda em liquidação.`
+      : 'Totais divergentes.'}</p>`;
 }
 
 // ------------------------------------------------------------------ eventos e inicio
@@ -453,7 +447,7 @@ document.addEventListener('click', async (ev) => {
     cancelar.disabled = true;
     try {
       await http('ordens', `/${cancelar.dataset.cancelar}?contaId=${estado.contaId}`, { method: 'DELETE' });
-      avisar('Ordem cancelada e reserva devolvida.', 'ok');
+      avisar('Ordem cancelada.', 'ok');
     } catch (e) {
       avisar(e.message, 'erro');
     }
