@@ -158,7 +158,7 @@ async function atualizarOrdens() {
         <td>${fmtPreco(o.precoLimite)}</td>
         <td>${fmtQtd(o.quantidadeExecutada)} / ${fmtQtd(o.quantidade)}</td>
         <td><span class="selo ${o.status}">${nomeStatus[o.status]}</span></td>
-        <td>${o.status === 'ABERTA' || o.status === 'PARCIAL' ? `<button class="cancelar" data-cancelar="${o.id}">Cancelar</button>` : ''}</td>
+        <td>${o.status === 'ABERTA' || o.status === 'PARCIAL' ? `<button class="cancelar" data-cancelar="${o.id}" title="Cancelar ordem" aria-label="Cancelar ordem">✕</button>` : ''}</td>
       </tr>`).join('');
 }
 

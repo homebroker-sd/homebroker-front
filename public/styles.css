@@ -136,7 +136,7 @@ form { display: flex; flex-direction: column; gap: 12px; }
 .selo.ABERTA, .selo.PARCIAL { color: var(--sistema); }
 .selo.EXECUTADA { color: var(--compra); }
 .selo.REJEITADA { color: var(--venda); }
-.cancelar { background: none; border: 1px solid var(--linha); border-radius: 6px; padding: 2px 9px; cursor: pointer; color: var(--suave); }
+.cancelar { background: none; border: 1px solid var(--linha); border-radius: 6px; padding: 1px 7px; cursor: pointer; color: var(--suave); }
 .cancelar:hover { border-color: var(--venda); color: var(--venda); }
 
 /* ---------- laboratorio */
