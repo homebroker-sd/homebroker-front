@@ -1,0 +1,184 @@
+:root {
+  --tinta: #131c2b;
+  --painel: #1b2638;
+  --painel-2: #22304a;
+  --linha: #2d3d5a;
+  --texto: #e4ebf5;
+  --suave: #8d9cb4;
+  --compra: #3fb68b;
+  --compra-fundo: rgba(63, 182, 139, .16);
+  --venda: #e8646f;
+  --venda-fundo: rgba(232, 100, 111, .16);
+  --sistema: #f2b544;
+  --raio: 10px;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--tinta); color: var(--texto); font-size: 14px; line-height: 1.45; }
+h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; letter-spacing: .01em; }
+h3 { font-size: 13px; font-weight: 600; color: var(--suave); margin: 16px 0 6px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--sistema); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- topo */
+.topo { display: flex; align-items: center; gap: 20px; padding: 14px 24px; border-bottom: 1px solid var(--linha); }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+.marca svg { width: 28px; height: 28px; fill: none; stroke: var(--compra); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.marca svg circle { fill: var(--compra); stroke: none; }
+.conta select { background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 12px; min-width: 240px; }
+.servicos { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: 16px; color: var(--suave); font-size: 13px; }
+.servicos li::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--linha); vertical-align: 1px; }
+.servicos li.ok::before { background: var(--compra); }
+.servicos li.falha::before { background: var(--venda); }
+.servicos li.falha { color: var(--venda); }
+
+/* ---------- faixa de cotacoes */
+.faixa { display: flex; gap: 28px; overflow-x: auto; padding: 9px 24px; border-bottom: 1px solid var(--linha); background: var(--painel); scrollbar-width: none; white-space: nowrap; font-size: 13px; }
+.faixa span b { font-weight: 700; margin-right: 6px; }
+.faixa .sobe { color: var(--compra); }
+.faixa .desce { color: var(--venda); }
+.faixa .velha { color: var(--sistema); }
+
+/* ---------- grade */
+.grade {
+  display: grid; gap: 14px; padding: 14px 24px 32px;
+  grid-template-columns: 210px minmax(0, 1fr) 420px;
+  grid-template-areas:
+    "ativos livro boleta"
+    "carteira carteira ordens"
+    "lab lab lab";
+}
+.painel { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px; min-width: 0; }
+.ativos { grid-area: ativos; }
+.livro { grid-area: livro; }
+.boleta { grid-area: boleta; }
+.carteira { grid-area: carteira; }
+.ordens { grid-area: ordens; }
+.lab { grid-area: lab; border-color: rgba(242, 181, 68, .35); }
+.cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cab.empilhado { flex-direction: column; align-items: flex-start; gap: 0; }
+.cab p { margin: 0 0 12px; color: var(--suave); max-width: 70ch; }
+.ref { color: var(--suave); font-size: 13px; }
+
+/* ---------- ativos */
+.lista-ativos { list-style: none; margin: 0; padding: 0; }
+.lista-ativos button { width: 100%; display: flex; justify-content: space-between; background: none; border: 0; border-radius: 7px; padding: 8px 10px; cursor: pointer; text-align: left; }
+.lista-ativos button:hover { background: var(--painel-2); }
+.lista-ativos button[aria-pressed="true"] { background: var(--painel-2); box-shadow: inset 3px 0 0 var(--compra); }
+.lista-ativos b { font-weight: 700; }
+.lista-ativos span { color: var(--suave); }
+
+/* ---------- livro */
+.livro-colunas, .niveis li { display: grid; grid-template-columns: 1.2fr 1fr .5fr; gap: 8px; }
+.livro-colunas { color: var(--suave); font-size: 12px; padding: 0 8px 6px; }
+.livro-colunas span:not(:first-child), .niveis li span:not(:first-child) { text-align: right; }
+.niveis { list-style: none; margin: 0; padding: 0; min-height: 40px; }
+.niveis li { position: relative; padding: 3px 8px; font-size: 13px; }
+.niveis li::before { content: ""; position: absolute; inset: 1px 0; right: auto; width: var(--prof, 0%); border-radius: 3px; z-index: 0; transition: width .3s; }
+.niveis li span { position: relative; z-index: 1; }
+.vendas { display: flex; flex-direction: column-reverse; }
+.vendas li span:first-child { color: var(--venda); }
+.vendas li::before { background: var(--venda-fundo); left: auto; right: 0; }
+.compras li span:first-child { color: var(--compra); }
+.compras li::before { background: var(--compra-fundo); left: auto; right: 0; }
+.niveis .vazio { display: block; color: var(--suave); font-style: italic; padding: 8px; }
+.niveis li.novo { animation: pisca .8s; }
+@keyframes pisca { from { background: rgba(242, 181, 68, .25); } to { background: transparent; } }
+.spread { margin: 6px 0; padding: 8px; border-top: 1px dashed var(--linha); border-bottom: 1px dashed var(--linha); color: var(--suave); font-size: 13px; }
+.spread strong { color: var(--texto); font-size: 16px; margin-right: 8px; }
+.negocios { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; font-size: 13px; }
+.negocios li { display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 8px; padding: 3px 8px; }
+.negocios li span:not(:first-child) { text-align: right; }
+.negocios .pendente { color: var(--sistema); }
+
+/* ---------- boleta */
+form { display: flex; flex-direction: column; gap: 12px; }
+.alternar { display: grid; grid-template-columns: 1fr 1fr; background: var(--tinta); border-radius: 8px; padding: 3px; }
+.alternar input { position: absolute; opacity: 0; }
+.alternar label { text-align: center; padding: 7px; border-radius: 6px; cursor: pointer; color: var(--suave); font-weight: 600; }
+.alternar input:focus-visible + label { outline: 2px solid var(--sistema); }
+.lado input#lado-c:checked + label { background: var(--compra); color: #0d2a20; }
+.lado input#lado-v:checked + label { background: var(--venda); color: #33090e; }
+.tipo input:checked + label { background: var(--painel-2); color: var(--texto); }
+.campo { display: flex; flex-direction: column; gap: 5px; color: var(--suave); font-size: 13px; }
+.campo input { background: var(--tinta); border: 1px solid var(--linha); border-radius: 8px; padding: 9px 11px; font-size: 15px; color: var(--texto); }
+.campo input:disabled { opacity: .45; }
+.resumo { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.resumo div { display: flex; justify-content: space-between; }
+.resumo dt { color: var(--suave); }
+.resumo dd { margin: 0; font-weight: 600; }
+.enviar { border: 0; border-radius: 8px; padding: 11px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.enviar.compra { background: var(--compra); color: #0d2a20; }
+.enviar.venda { background: var(--venda); color: #33090e; }
+.enviar.neutro { background: var(--sistema); color: #2e2208; }
+.enviar:disabled { opacity: .55; cursor: progress; }
+.dica { margin: 0; color: var(--suave); font-size: 12.5px; }
+.retorno { margin: 0; min-height: 1.4em; font-size: 13px; }
+.retorno.ok { color: var(--compra); }
+.retorno.erro { color: var(--venda); }
+.retorno.info { color: var(--sistema); }
+
+/* ---------- carteira e ordens */
+.patrimonio { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 14px; }
+.patrimonio span { display: block; color: var(--suave); font-size: 12.5px; }
+.patrimonio strong { font-size: 20px; font-weight: 700; }
+.patrimonio div:first-child strong { font-size: 26px; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabela th { text-align: right; color: var(--suave); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--linha); }
+.tabela td { text-align: right; padding: 7px 8px; border-bottom: 1px solid rgba(45, 61, 90, .5); }
+.tabela th:first-child, .tabela td:first-child { text-align: left; }
+.tabela .vazio td { text-align: left; color: var(--suave); font-style: italic; }
+.rolagem { max-height: 300px; overflow: auto; }
+.ordens .tabela { font-size: 12.5px; }
+.ordens .tabela td, .ordens .tabela th { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.ordens .selo { padding: 1px 6px; }
+.pos { color: var(--compra); }
+.neg { color: var(--venda); }
+.selo { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--painel-2); color: var(--suave); }
+.selo.ABERTA, .selo.PARCIAL { color: var(--sistema); }
+.selo.EXECUTADA { color: var(--compra); }
+.selo.REJEITADA { color: var(--venda); }
+.cancelar { background: none; border: 1px solid var(--linha); border-radius: 6px; padding: 2px 9px; cursor: pointer; color: var(--suave); }
+.cancelar:hover { border-color: var(--venda); color: var(--venda); }
+
+/* ---------- laboratorio */
+.lab-controles { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
+.lab-controles .campo input { width: 110px; }
+.check { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; padding-bottom: 10px; }
+.lab-controles .enviar { padding: 10px 22px; }
+.lab-corpo { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 20px; align-items: start; }
+.pista { display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; min-height: 120px; max-height: 180px; overflow: hidden; background: var(--tinta); border-radius: 8px; padding: 8px; }
+.pista i { width: 9px; height: 9px; border-radius: 2px; background: var(--linha); }
+.pista i.voo { background: var(--sistema); }
+.pista i.COMPRA { background: var(--compra); }
+.pista i.VENDA { background: var(--venda); }
+.pista i.erro { background: transparent; box-shadow: inset 0 0 0 1px var(--venda); }
+.lab-numeros { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.lab-numeros dt { color: var(--suave); font-size: 12.5px; }
+.lab-numeros dd { margin: 0; font-size: 20px; font-weight: 700; }
+.auditoria p { margin: 0 0 8px; color: var(--suave); }
+.auditoria table { width: 100%; font-size: 13px; border-collapse: collapse; }
+.auditoria td, .auditoria th { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(45, 61, 90, .5); }
+.auditoria th:first-child, .auditoria td:first-child { text-align: left; }
+.auditoria .veredito { margin-top: 10px; font-weight: 700; font-size: 15px; }
+.auditoria .veredito.ok { color: var(--compra); }
+.auditoria .veredito.erro { color: var(--venda); }
+
+@media (max-width: 1100px) {
+  .grade { grid-template-columns: 1fr 1fr; grid-template-areas: "livro boleta" "ativos ordens" "carteira carteira" "lab lab"; }
+  .lab-corpo { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .topo { flex-wrap: wrap; padding: 12px 16px; }
+  .servicos { margin: 0; width: 100%; }
+  .conta select { min-width: 0; width: 100%; }
+  .grade { grid-template-columns: 1fr; grid-template-areas: "livro" "boleta" "ativos" "ordens" "carteira" "lab"; padding: 12px; }
+  .carteira { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

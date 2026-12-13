@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homebroker SD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 22 L11 14 L17 19 L28 7' fill='none' stroke='%233fb68b' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 L11 14 L17 19 L28 7" /><circle cx="28" cy="7" r="2.5"/></svg>
+    <span>Homebroker SD</span>
+  </div>
+  <label class="conta">
+    <span class="sr">Conta</span>
+    <select id="seletor-conta" aria-label="Conta"></select>
+  </label>
+  <ul class="servicos" id="servicos" aria-label="Estado dos serviços">
+    <li data-s="cotacoes">Cotações</li>
+    <li data-s="carteira">Carteira</li>
+    <li data-s="ordens">Ordens</li>
+  </ul>
+</header>
+
+<div class="faixa" id="faixa" aria-label="Cotações da Binance"></div>
+
+<main class="grade">
+  <section class="painel ativos" aria-labelledby="t-ativos">
+    <h2 id="t-ativos">Ativos</h2>
+    <ul id="lista-ativos" class="lista-ativos"></ul>
+  </section>
+
+  <section class="painel livro" aria-labelledby="t-livro">
+    <div class="cab">
+      <h2 id="t-livro">Livro de ofertas <span id="livro-ticker"></span></h2>
+      <span class="ref" id="livro-ref"></span>
+    </div>
+    <div class="livro-colunas"><span>Preço (USDT)</span><span>Quantidade</span><span>Ordens</span></div>
+    <ol id="livro-vendas" class="niveis vendas"></ol>
+    <div class="spread" id="spread"></div>
+    <ol id="livro-compras" class="niveis compras"></ol>
+    <h3>Últimos negócios</h3>
+    <ol id="negocios" class="negocios"></ol>
+  </section>
+
+  <section class="painel boleta" aria-labelledby="t-boleta">
+    <h2 id="t-boleta">Enviar ordem</h2>
+    <form id="form-ordem" novalidate>
+      <div class="alternar lado" role="radiogroup" aria-label="Lado">
+        <input type="radio" name="lado" id="lado-c" value="COMPRA" checked><label for="lado-c">Comprar</label>
+        <input type="radio" name="lado" id="lado-v" value="VENDA"><label for="lado-v">Vender</label>
+      </div>
+      <div class="alternar tipo" role="radiogroup" aria-label="Tipo de ordem">
+        <input type="radio" name="tipo" id="tipo-l" value="LIMITE" checked><label for="tipo-l">Limitada</label>
+        <input type="radio" name="tipo" id="tipo-m" value="MERCADO"><label for="tipo-m">A mercado</label>
+      </div>
+      <label class="campo"><span>Quantidade <span id="un-qtd"></span></span>
+        <input id="qtd" name="quantidade" inputmode="decimal" autocomplete="off" required>
+      </label>
+      <label class="campo" id="campo-preco">Preço limite (USDT)
+        <input id="preco" name="preco" inputmode="decimal" autocomplete="off">
+      </label>
+      <dl class="resumo">
+        <div><dt>Total estimado</dt><dd id="total">–</dd></div>
+        <div><dt id="disp-rotulo">Disponível</dt><dd id="disponivel">–</dd></div>
+      </dl>
+      <button type="submit" id="enviar" class="enviar compra">Comprar</button>
+      <p class="dica" id="dica-tipo">A compra só executa se outro usuário estiver vendendo. Sem vendedor, a ordem fica no livro esperando.</p>
+      <p class="retorno" id="retorno" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="painel carteira" aria-labelledby="t-carteira">
+    <h2 id="t-carteira">Carteira</h2>
+    <div class="patrimonio">
+      <div><span>Patrimônio</span><strong id="patrimonio">–</strong></div>
+      <div><span>Saldo livre</span><strong id="saldo">–</strong></div>
+      <div><span>Reservado em ordens</span><strong id="reservado">–</strong></div>
+    </div>
+    <table class="tabela">
+      <thead><tr><th>Ativo</th><th>Quantidade</th><th>Em ordens</th><th>Preço médio</th><th>Preço atual</th><th>Valor</th><th>Variação</th></tr></thead>
+      <tbody id="posicoes"></tbody>
+    </table>
+  </section>
+
+  <section class="painel ordens" aria-labelledby="t-ordens">
+    <h2 id="t-ordens">Minhas ordens</h2>
+    <div class="rolagem">
+      <table class="tabela">
+        <thead><tr><th>Ordem</th><th>Preço</th><th>Executado</th><th>Situação</th><th aria-label="Ações"></th></tr></thead>
+        <tbody id="minhas-ordens"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="painel lab" aria-labelledby="t-lab">
+    <div class="cab empilhado">
+      <h2 id="t-lab">Laboratório de concorrência</h2>
+      <p>Dispara muitas ordens ao mesmo tempo, de todas as contas, e confere se o sistema conservou o dinheiro e os ativos.</p>
+    </div>
+    <form id="form-lab" class="lab-controles">
+      <label class="campo">Ordens <input id="lab-n" type="number" min="10" max="2000" value="300"></label>
+      <label class="campo">Em paralelo <input id="lab-p" type="number" min="1" max="200" value="40"></label>
+      <label class="check"><input id="lab-dup" type="checkbox" checked> Enviar cada ordem 2× com a mesma chave (simula clique duplo)</label>
+      <button type="submit" id="lab-rodar" class="enviar neutro">Rodar teste</button>
+    </form>
+    <div class="lab-corpo">
+      <div class="pista" id="pista" aria-hidden="true"></div>
+      <dl class="lab-numeros">
+        <div><dt>Em voo agora</dt><dd id="lab-voo">0</dd></div>
+        <div><dt>Concluídas</dt><dd id="lab-feitas">0</dd></div>
+        <div><dt>Ordens/s</dt><dd id="lab-taxa">–</dd></div>
+        <div><dt>Negócios fechados</dt><dd id="lab-negocios">–</dd></div>
+        <div><dt>Duplicadas</dt><dd id="lab-dups">–</dd></div>
+        <div><dt>Esperas por lock do livro</dt><dd id="lab-locks">–</dd></div>
+      </dl>
+      <div class="auditoria" id="auditoria">
+        <p>A auditoria compara o total de USDT e de cada ativo antes e depois do teste.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
