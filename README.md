@@ -7,7 +7,7 @@ Corretora de cripto da disciplina de Sistemas Distribuídos: três serviços Spr
 | `servico-cotacoes` | 8081 | Busca os preços na Binance a cada 3 s |
 | `servico-carteira` | 8082 | Saldo (USDT) e ativos de cada conta; reservas e liquidação dos negócios |
 | `servico-ordens` | 8083 | Livro de ofertas: casa compras com vendas de outros usuários |
-| `homebroker-front` | 8080 | Página de negociação e teste de carga |
+| `homebroker-front` | 8080 | Página de negociação |
 
 ```
 navegador ──▶ front:8080 ──▶ /api/cotacoes ─▶ cotacoes:8081 ─▶ Binance
@@ -94,7 +94,6 @@ apague a pasta `servico-ordens/data` e suba de novo.
 3. **Carla** compra ETH a mercado. Ninguém vende ETH: a ordem é cancelada.
 4. **Kaio** tenta vender ETH: rejeitada, ele não tem.
 5. **Kaio** cancela a ordem parcial: o dinheiro reservado volta.
-6. **Teste de carga**: centenas de ordens simultâneas; no fim os totais de USDT e de cada ativo são iguais antes e depois.
 
 ## Regra: só compra quem encontra vendedor
 
@@ -124,7 +123,6 @@ imutável). As threads HTTP só leem, sem lock.
 - Painéis atualizados em paralelo (`Promise.allSettled`).
 - Respostas atrasadas de uma conta ou ativo anterior são descartadas.
 - A boleta reutiliza a mesma `Idempotency-Key` ao reenviar.
-- Teste de carga com um semáforo limitando as requisições simultâneas.
 
 ## Testes
 

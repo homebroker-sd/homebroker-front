@@ -46,8 +46,7 @@ button, input, select { font: inherit; color: inherit; }
   grid-template-columns: 210px minmax(0, 1fr) 420px;
   grid-template-areas:
     "ativos livro boleta"
-    "carteira carteira ordens"
-    "lab lab lab";
+    "carteira carteira ordens";
 }
 .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px; min-width: 0; }
 .ativos { grid-area: ativos; }
@@ -55,7 +54,6 @@ button, input, select { font: inherit; color: inherit; }
 .boleta { grid-area: boleta; }
 .carteira { grid-area: carteira; }
 .ordens { grid-area: ordens; }
-.lab { grid-area: lab; border-color: rgba(242, 181, 68, .35); }
 .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .cab p { margin: 0 0 12px; color: var(--suave); max-width: 70ch; }
 .ref { color: var(--suave); font-size: 13px; }
@@ -108,7 +106,6 @@ form { display: flex; flex-direction: column; gap: 12px; }
 .enviar { border: 0; border-radius: 8px; padding: 11px; font-weight: 700; font-size: 15px; cursor: pointer; }
 .enviar.compra { background: var(--compra); color: #0d2a20; }
 .enviar.venda { background: var(--venda); color: #33090e; }
-.enviar.neutro { background: var(--sistema); color: #2e2208; }
 .enviar:disabled { opacity: .55; cursor: progress; }
 .dica { margin: 0; color: var(--suave); font-size: 12.5px; }
 .retorno { margin: 0; min-height: 1.4em; font-size: 13px; }
@@ -139,37 +136,13 @@ form { display: flex; flex-direction: column; gap: 12px; }
 .cancelar { background: none; border: 1px solid var(--linha); border-radius: 6px; padding: 1px 7px; cursor: pointer; color: var(--suave); }
 .cancelar:hover { border-color: var(--venda); color: var(--venda); }
 
-/* ---------- laboratorio */
-.lab-controles { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
-.lab-controles .campo input { width: 110px; }
-.check { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; padding-bottom: 10px; }
-.lab-controles .enviar { padding: 10px 22px; }
-.lab-corpo { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 20px; align-items: start; }
-.pista { display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; min-height: 120px; max-height: 180px; overflow: hidden; background: var(--tinta); border-radius: 8px; padding: 8px; }
-.pista i { width: 9px; height: 9px; border-radius: 2px; background: var(--linha); }
-.pista i.voo { background: var(--sistema); }
-.pista i.COMPRA { background: var(--compra); }
-.pista i.VENDA { background: var(--venda); }
-.pista i.erro { background: transparent; box-shadow: inset 0 0 0 1px var(--venda); }
-.lab-numeros { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-.lab-numeros dt { color: var(--suave); font-size: 12.5px; }
-.lab-numeros dd { margin: 0; font-size: 20px; font-weight: 700; }
-.auditoria p { margin: 0 0 8px; color: var(--suave); }
-.auditoria table { width: 100%; font-size: 13px; border-collapse: collapse; }
-.auditoria td, .auditoria th { padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(45, 61, 90, .5); }
-.auditoria th:first-child, .auditoria td:first-child { text-align: left; }
-.auditoria .veredito { margin-top: 10px; font-weight: 700; font-size: 15px; }
-.auditoria .veredito.ok { color: var(--compra); }
-.auditoria .veredito.erro { color: var(--venda); }
-
 @media (max-width: 1100px) {
-  .grade { grid-template-columns: 1fr 1fr; grid-template-areas: "livro boleta" "ativos ordens" "carteira carteira" "lab lab"; }
-  .lab-corpo { grid-template-columns: 1fr; }
+  .grade { grid-template-columns: 1fr 1fr; grid-template-areas: "livro boleta" "ativos ordens" "carteira carteira"; }
 }
 @media (max-width: 720px) {
   .topo { flex-wrap: wrap; padding: 12px 16px; }
   .servicos { margin: 0; width: 100%; }
   .conta select { min-width: 0; width: 100%; }
-  .grade { grid-template-columns: 1fr; grid-template-areas: "livro" "boleta" "ativos" "ordens" "carteira" "lab"; padding: 12px; }
+  .grade { grid-template-columns: 1fr; grid-template-areas: "livro" "boleta" "ativos" "ordens" "carteira"; padding: 12px; }
   .carteira { overflow-x: auto; }
 }

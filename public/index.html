@@ -96,28 +96,6 @@
       </table>
     </div>
   </section>
-
-  <section class="painel lab" aria-labelledby="t-lab">
-    <h2 id="t-lab">Teste de carga</h2>
-    <form id="form-lab" class="lab-controles">
-      <label class="campo">Ordens <input id="lab-n" type="number" min="10" max="2000" value="300"></label>
-      <label class="campo">Simultâneas <input id="lab-p" type="number" min="1" max="200" value="40"></label>
-      <label class="check"><input id="lab-dup" type="checkbox" checked> Enviar cada ordem 2 vezes</label>
-      <button type="submit" id="lab-rodar" class="enviar neutro">Iniciar</button>
-    </form>
-    <div class="lab-corpo">
-      <div class="pista" id="pista" aria-hidden="true"></div>
-      <dl class="lab-numeros">
-        <div><dt>Em andamento</dt><dd id="lab-voo">0</dd></div>
-        <div><dt>Enviadas</dt><dd id="lab-feitas">0</dd></div>
-        <div><dt>Ordens/s</dt><dd id="lab-taxa">–</dd></div>
-        <div><dt>Negócios</dt><dd id="lab-negocios">–</dd></div>
-        <div><dt>Ordens duplicadas</dt><dd id="lab-dups">–</dd></div>
-        <div><dt>Esperas por lock</dt><dd id="lab-locks">–</dd></div>
-      </dl>
-      <div class="auditoria" id="auditoria"></div>
-    </div>
-  </section>
 </main>
 <script type="module" src="app.js"></script>
 </body>

@@ -5,7 +5,6 @@
 //  2. "Ultima resposta vence": se o usuario troca de conta/ativo enquanto uma resposta
 //     ainda esta chegando, a resposta atrasada e descartada.
 //  3. Idempotency-Key: a boleta gera uma chave por ordem e a reutiliza se precisar reenviar.
-//  4. Teste de carga: muitas requisicoes simultaneas, limitadas por um semaforo.
 
 const API = { cotacoes: '/api/cotacoes', carteira: '/api/carteira', ordens: '/api/ordens' };
 const $ = (id) => document.getElementById(id);
@@ -256,118 +255,6 @@ async function carregarContas() {
     .map((c) => `<option value="${c.id}">#${c.id} · ${esc(c.titular)}</option>`).join('');
 }
 
-// ------------------------------------------------------------------ teste de carga
-
-function criarSemaforo(maximo) {
-  let livres = maximo;
-  const fila = [];
-  return {
-    async adquirir() {
-      if (livres > 0) { livres--; return; }
-      await new Promise((r) => fila.push(r));
-    },
-    liberar() {
-      const proximo = fila.shift();
-      if (proximo) proximo(); else livres++;
-    },
-  };
-}
-
-async function rodarTesteDeCarga(ev) {
-  ev.preventDefault();
-  const n = Math.min(2000, Math.max(10, Number($('lab-n').value)));
-  const simultaneas = Math.min(200, Math.max(1, Number($('lab-p').value)));
-  const duplicar = $('lab-dup').checked;
-  const botao = $('lab-rodar');
-  botao.disabled = true;
-  botao.textContent = 'Executando…';
-  $('auditoria').innerHTML = '';
-
-  try {
-    const [antes, metricasAntes] = await Promise.all([http('carteira', '/auditoria'), http('ordens', '/metricas')]);
-    const tickers = ['BTC', 'ETH', 'SOL'];
-    const lote = { BTC: 0.001, ETH: 0.02, SOL: 0.2 };
-    const contas = estado.contas.map((c) => c.id);
-
-    $('pista').innerHTML = '<i></i>'.repeat(Math.min(n, 600));
-    const pontos = $('pista').children;
-    let emAndamento = 0, enviadas = 0, duplicadas = 0;
-    const inicio = performance.now();
-    const mostrar = () => {
-      $('lab-voo').textContent = emAndamento;
-      $('lab-feitas').textContent = `${enviadas} / ${n}`;
-      $('lab-taxa').textContent = nf(0).format(enviadas / ((performance.now() - inicio) / 1000));
-    };
-
-    const semaforo = criarSemaforo(simultaneas);
-    const enviar = async (i) => {
-      await semaforo.adquirir();
-      emAndamento++;
-      if (pontos[i]) pontos[i].className = 'voo';
-      mostrar();
-      const t = tickers[i % tickers.length];
-      const lado = Math.random() < 0.5 ? 'COMPRA' : 'VENDA';
-      const ref = estado.precos[t + 'USDT'];
-      const corpo = JSON.stringify({
-        contaId: contas[i % contas.length], ticker: t, lado,
-        tipo: Math.random() < 0.2 ? 'MERCADO' : 'LIMITE',
-        quantidade: +(lote[t] * (1 + Math.floor(Math.random() * 3))).toFixed(8),
-        // compradores um pouco acima e vendedores um pouco abaixo da cotacao: os precos se cruzam
-        preco: +(ref * (lado === 'COMPRA' ? 1 + Math.random() * 0.004 : 1 - Math.random() * 0.004)).toFixed(2),
-      });
-      const chave = uuid();
-      const umaVez = () => http('ordens', '', { method: 'POST', headers: { 'Idempotency-Key': chave }, body: corpo });
-      try {
-        const respostas = await Promise.all(duplicar ? [umaVez(), umaVez()] : [umaVez()]);
-        if (respostas.length === 2 && respostas[0].id !== respostas[1].id) duplicadas++;
-        if (pontos[i]) pontos[i].className = respostas[0].status === 'REJEITADA' ? 'erro' : lado;
-      } catch {
-        if (pontos[i]) pontos[i].className = 'erro';
-      } finally {
-        emAndamento--;
-        enviadas++;
-        semaforo.liberar();
-        mostrar();
-      }
-    };
-    await Promise.all(Array.from({ length: n }, (_, i) => enviar(i)));
-
-    $('auditoria').innerHTML = '<p>Liquidando…</p>';
-    let metricas;
-    for (let k = 0; k < 30; k++) {
-      metricas = await http('ordens', '/metricas');
-      if (metricas.negociosPendentesLiquidacao === 0) break;
-      await dormir(500);
-    }
-    const depois = await http('carteira', '/auditoria');
-
-    $('lab-dups').textContent = duplicar ? duplicadas : '–';
-    $('lab-negocios').textContent = metricas.negocios - metricasAntes.negocios;
-    $('lab-locks').textContent = metricas.esperasPorLockDoLivro - metricasAntes.esperasPorLockDoLivro;
-    desenharAuditoria(antes, depois);
-  } catch (e) {
-    $('auditoria').innerHTML = `<p class="veredito erro">${esc(e.message)}</p>`;
-  } finally {
-    botao.disabled = false;
-    botao.textContent = 'Iniciar';
-    atualizarTudo();
-  }
-}
-
-function desenharAuditoria(antes, depois) {
-  const linhas = [['USDT', antes.caixaTotal, depois.caixaTotal]];
-  for (const t of new Set([...Object.keys(antes.ativos), ...Object.keys(depois.ativos)])) {
-    linhas.push([t, antes.ativos[t] ?? 0, depois.ativos[t] ?? 0]);
-  }
-  const iguais = linhas.every(([, a, d]) => Math.abs(a - d) < 1e-9);
-  $('auditoria').innerHTML = `
-    <table>
-      <thead><tr><th>Total</th><th>Antes</th><th>Depois</th></tr></thead>
-      <tbody>${linhas.map(([t, a, d]) => `<tr><td>${t}</td><td>${fmtQtd(a)}</td><td>${fmtQtd(d)}</td></tr>`).join('')}</tbody>
-    </table>
-    <p class="veredito ${iguais ? 'ok' : 'erro'}">${iguais ? 'Totais conferem.' : 'Totais divergentes.'}</p>`;
-}
-
 // ------------------------------------------------------------------ eventos e inicio
 
 document.addEventListener('click', async (ev) => {
@@ -402,7 +289,6 @@ $('seletor-conta').addEventListener('change', (ev) => {
 
 $('form-ordem').addEventListener('input', () => { chavePendente = null; atualizarResumoBoleta(); });
 $('form-ordem').addEventListener('submit', enviarOrdem);
-$('form-lab').addEventListener('submit', rodarTesteDeCarga);
 
 (async function iniciar() {
   const [ativos] = await Promise.allSettled([http('ordens', '/ativos'), carregarContas()]);
